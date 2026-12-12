@@ -1,22 +1,22 @@
 # StorySpoil API Automation Framework
 
-A C# API automation framework built with RestSharp and NUnit for testing the StorySpoil REST API.
+A C# API automation framework built with **RestSharp** and **NUnit** for testing the StorySpoil REST API.
 
 The framework provides reusable API service layers, JWT authentication handling, DTO-based request and response serialization, and automated test coverage for story spoiler management.
 
-It validates core CRUD operations and negative scenarios, with GitHub Actions providing continuous integration through automated builds and test execution.
+It validates CRUD operations, authentication behavior, and negative scenarios. GitHub Actions provides continuous integration through automated builds and test execution.
 
 ## Technologies
 
 - **C# / .NET 10** - Programming language and runtime.
-- **RestSharp** - HTTP client library for sending API requests.
+- **RestSharp** - HTTP client library for sending API requests and handling responses.
 - **NUnit** - Test framework for organizing and executing automated tests.
 - **JWT Authentication** - Token-based authentication for protected API endpoints.
 - **GitHub Actions** - Continuous integration workflow.
 
 ## API Under Test
 
-StorySpoil is a RESTful API for creating, managing and retrieving story spoilers.
+StorySpoil is a RESTful API for creating, managing, and retrieving story spoilers.
 
 | Resource | URL |
 |---|---|
@@ -56,17 +56,20 @@ StorySpoil/
 
 The API requires JWT authentication for all story spoiler operations.
 
-Authentication is handled by `AuthServices`:
+Authentication is managed by `AuthServices`:
 
-1. Send a POST request to `/api/User/Authentication` with valid user credentials.
-2. Deserialize the authentication response.
-3. Extract the JWT access token.
-4. Configure a RestClient with `JwtAuthenticator`.
-5. Inject the authenticated RestClient into `StorySpoilRestServices`.
+1. Sends a POST request to `/api/User/Authentication` using the supplied credentials.
+2. Deserializes the authentication response.
+3. Extracts the JWT access token.
+4. Configures an authenticated `RestClient` using `JwtAuthenticator`.
 
-Credentials and API configuration are supplied through environment variables rather than being hardcoded into the source code.
+The framework also supports creating an unauthenticated `RestClient`, allowing tests to verify that protected endpoints reject requests without valid authentication.
+
+`StorySpoilRestServices` receives a `RestClient` through its constructor and uses it to execute API operations.
 
 ### Environment Variables
+
+The API configuration and credentials are supplied through environment variables rather than hardcoded into the source code.
 
 | Variable | Description |
 |---|---|
@@ -76,11 +79,11 @@ Credentials and API configuration are supplied through environment variables rat
 
 For local execution, configure these variables in your development environment.
 
-For GitHub Actions, configure them as repository secrets.
+For GitHub Actions, configure the required credentials as repository secrets and expose them to the workflow as environment variables.
 
 ## Automated Test Coverage
 
-The framework covers the following API scenarios:
+The framework covers successful operations and negative scenarios.
 
 | Test Scenario | Expected Status Code |
 |---|---:|
@@ -91,8 +94,14 @@ The framework covers the following API scenarios:
 | Create a story without required fields | 400 Bad Request |
 | Edit a non-existing story spoiler | 404 Not Found |
 | Delete a non-existing story spoiler | 400 Bad Request |
+| Create a story without authentication | 401 Unauthorized |
+| Edit a story without authentication | 401 Unauthorized |
+| Retrieve stories without authentication | 401 Unauthorized |
+| Delete a story without authentication | 401 Unauthorized |
 
-The tests validate HTTP status codes and relevant response data, including story identifiers and API response messages.
+Authentication service tests cover successful and unsuccessful authentication attempts.
+
+The tests validate HTTP status codes, response messages, and relevant response data. Test-created resources are cleaned up to reduce test data pollution and support independent test execution.
 
 ## Running the Framework
 
@@ -117,45 +126,3 @@ Set the following environment variables:
 API_BASEURL=http://144.91.123.158:100
 API_USERNAME=your_username
 API_PASSWORD=your_password
-```
-
-Replace the credential placeholders with your own account details.
-
-### Restore Dependencies
-
-```bash
-dotnet restore StorySpoil.slnx
-```
-
-### Build the Solution
-
-```bash
-dotnet build StorySpoil.slnx
-```
-
-### Execute the Tests
-
-```bash
-dotnet test StorySpoil.slnx
-```
-
-## Continuous Integration
-
-The project uses GitHub Actions to automate the build and test process.
-
-The workflow is located at:
-
-`.github/workflows/ci.yml`
-
-It is triggered whenever code is pushed to the `main` branch.
-
-The workflow performs the following steps:
-
-1. Checks out the repository.
-2. Installs the required .NET SDK.
-3. Restores NuGet dependencies.
-4. Builds the solution.
-5. Executes the NUnit test suite.
-
-API credentials are supplied through GitHub Secrets, keeping sensitive information outside the repository.
-
