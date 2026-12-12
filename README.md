@@ -26,6 +26,7 @@ StorySpoil is a RESTful API for creating, managing and retrieving story spoilers
 
 ## Project Structure
 
+```text
 StorySpoil/
 │
 ├── StorySpoil/
@@ -49,6 +50,7 @@ StorySpoil/
 │
 ├── .gitignore
 └── StorySpoil.slnx
+```
 
 ## Authentication
 
@@ -103,32 +105,39 @@ The tests validate HTTP status codes and relevant response data, including story
 
 ### Clone the Repository
 
+```bash
 git clone https://github.com/MihailElefterius/StorySpoil.git
+```
 
 ### Configure Environment Variables
 
 Set the following environment variables:
 
+```text
 API_BASEURL=http://144.91.123.158:100
 API_USERNAME=your_username
 API_PASSWORD=your_password
-
+```
 
 Replace the credential placeholders with your own account details.
 
 ### Restore Dependencies
 
+```bash
 dotnet restore StorySpoil.slnx
+```
 
 ### Build the Solution
 
-
+```bash
 dotnet build StorySpoil.slnx
+```
 
 ### Execute the Tests
 
+```bash
 dotnet test StorySpoil.slnx
-
+```
 
 ## Continuous Integration
 
@@ -149,3 +158,4 @@ The workflow performs the following steps:
 5. Executes the NUnit test suite.
 
 API credentials are supplied through GitHub Secrets, keeping sensitive information outside the repository.
+
