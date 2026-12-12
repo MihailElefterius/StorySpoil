@@ -11,7 +11,7 @@ public class StorySpoilTests
     private StorySpoilRestServices _storySpoilRestServices;
     private static string? _storyId;
     private readonly string? _username = Environment.GetEnvironmentVariable("API_USERNAME");
-    private readonly string? _password =Environment.GetEnvironmentVariable("API_PASSWROD");
+    private readonly string? _password =Environment.GetEnvironmentVariable("API_PASSWORD");
     private readonly string? _baseUrl = Environment.GetEnvironmentVariable("API_BASEURL");
 
     [OneTimeSetUp]
