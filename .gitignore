@@ -1,0 +1,43 @@
+# Default ignored files
+/shelf/
+/workspace.xml
+# Markdown personal settings
+/markdown.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+# Ignored default folder with query files
+/queries/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+# Rider ignored files
+/modules.xml
+/contentModel.xml
+/projectSettingsUpdater.xml
+/.idea.FoodySystem.iml
+
+# Build output
+bin/
+obj/
+
+# IDE files
+.idea/
+.vs/
+.vscode/
+
+# User-specific files
+*.user
+*.suo
+
+# Local secrets
+secrets.json
+**/secrets.json
+.env
+.env.*
+
+# Test results
+TestResults/
+*.trx
+
+# macOS
+.DS_Store
