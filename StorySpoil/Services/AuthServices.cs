@@ -1,3 +1,4 @@
+
 using RestSharp;
 using RestSharp.Authenticators;
 using StorySpoil.Models;
@@ -40,4 +41,10 @@ public class AuthServices
         
         _restClient = new RestClient(restClientOptions);
     }
+
+    public RestClient Unauthenticated(string baseUrl)
+    {
+        return new RestClient(baseUrl);
+    }
+    
 }

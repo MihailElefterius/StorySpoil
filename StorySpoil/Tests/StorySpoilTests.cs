@@ -9,9 +9,8 @@ public class StorySpoilTests
 {
     private AuthServices _authServices;
     private StorySpoilRestServices _storySpoilRestServices;
-    private static string? _storyId;
     private readonly string? _username = Environment.GetEnvironmentVariable("API_USERNAME");
-    private readonly string? _password =Environment.GetEnvironmentVariable("API_PASSWORD");
+    private readonly string? _password = Environment.GetEnvironmentVariable("API_PASSWORD");
     private readonly string? _baseUrl = Environment.GetEnvironmentVariable("API_BASEURL");
 
     [OneTimeSetUp]
@@ -33,76 +32,156 @@ public class StorySpoilTests
     }
 
     [Test]
-    [Order(1)]
     public async Task CreateStorySpoilShouldReturnStatusCreated()
     {
         //Arrange
-        StoryDto storyDto = new StoryDto
-        {
-            Title = "Heavy Spoiler",
-            Description =
-                "There was little left what he could do to help her now, she was exposed and known to be involved in the scheme.",
-            Url = ""
-        };
+        StoryDto storyDto = CreateTestStory();
+        string? storyId = null;
         //Act
-        RestResponse<ApiResponseDto> response = await _storySpoilRestServices.CreateNewSpoiler(storyDto);
-        //Assert
-        _storyId = response.Data?.StoryId;
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
-        Assert.That(response.Data?.StoryId, Is.Not.Null.And.Not.Empty);
-        Assert.That(response.Data.Msg, Is.EqualTo("Successfully created!"));
-    }
-
-    [Test]
-    [Order(2)]
-    public async Task EditStorySpoilShouldReturnStatusOk()
-    {
-        //Arrange
-        StoryDto storyDto = new StoryDto
+        try
         {
-            Title = "Heavy Spoiler!",
-            Description =
-                "There was little left what he could do to help her now, she was exposed and known to be involved in the scheme. " +
-                "She knew she couldnt get away with it but her feelings had gotten the best of her already.",
-            Url = ""
-        };
-        //Act
-        RestResponse<ApiResponseDto> response =
-            await _storySpoilRestServices.EditStorySpoiler(_storyId, storyDto.Title, storyDto.Description);
-        //Assert
+            RestResponse<ApiResponseDto> response = await _storySpoilRestServices.CreateNewSpoiler(storyDto);
+            storyId = response.Data?.StoryId;
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That(response.Data?.Msg, Is.EqualTo("Successfully edited"));
-    }
+            //Assert
 
-    [Test]
-    [Order(3)]
-    public async Task GetAllSpoilersShouldReturnOk()
-    {
-        //Act && Assert
-        RestResponse<StoryDto[]> response = await _storySpoilRestServices.GetAllStories();
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        Assert.That(response.Content?.Length, Is.GreaterThan(0));
-        Assert.That(response.Data?.Any(story => story.Title == "Heavy Spoiler!"), Is.True);
-    }
-
-    [Test]
-    [Order(4)]
-    public async Task DeleteStorySpoilShouldReturnStatusOk()
-    {
-        //Act && Assert
-        if (_storyId != null)
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+            Assert.That(response.Data?.StoryId, Is.Not.Null.And.Not.Empty);
+            Assert.That(response.Data?.Msg, Is.EqualTo("Successfully created!"));
+        }
+        finally
         {
-            RestResponse<ApiResponseDto> response =
-                await _storySpoilRestServices.DeleteStorySpoiler(_storyId);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.Data?.Msg, Is.EqualTo("Deleted successfully!"));
-            _storyId = null;
+            if (!string.IsNullOrEmpty(storyId))
+            {
+                RestResponse response = await Clean(storyId);
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            }
         }
     }
 
     [Test]
-    [Order(5)]
+    public async Task EditStorySpoilShouldReturnStatusOk()
+    {
+        //Arrange
+        string? storyId = null;
+        StoryDto storyDto = CreateTestStory();
+        try
+        {
+            RestResponse<ApiResponseDto> responseForStorySpoiler =
+                await _storySpoilRestServices.CreateNewSpoiler(storyDto);
+            storyId = responseForStorySpoiler.Data?.StoryId;
+            Assert.That(responseForStorySpoiler.StatusCode,
+                Is.EqualTo(HttpStatusCode.Created));
+
+            Assert.That(storyId, Is.Not.Null.And.Not.Empty);
+            StoryDto storyDtoToEdit = new()
+            {
+                Title = "Updated Heavy Spoiler!",
+                Description = "Updated description for the story.",
+                Url = ""
+            };
+
+            // Act
+            RestResponse<ApiResponseDto> editedResponse =
+                await _storySpoilRestServices.EditStorySpoiler(
+                    storyId, storyDtoToEdit.Title, storyDtoToEdit.Description);
+
+            RestResponse<StoryDto[]> responseAfterEdit =
+                await _storySpoilRestServices.GetAllStories();
+
+            Assert.That(responseAfterEdit.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(responseAfterEdit.Data, Is.Not.Null.And.Not.Empty);
+
+            StoryDto? editedStory = responseAfterEdit.Data?
+                .FirstOrDefault(story => story.Title == storyDtoToEdit.Title);
+
+            // Assert
+            Assert.That(editedResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(editedResponse.Data?.Msg, Is.EqualTo("Successfully edited"));
+            Assert.That(editedStory?.Title, Is.EqualTo(storyDtoToEdit.Title));
+            Assert.That(editedStory?.Description, Is.EqualTo(storyDtoToEdit.Description));
+        }
+        finally
+        {
+            if (!string.IsNullOrEmpty(storyId))
+            {
+                RestResponse response = await Clean(storyId);
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            }
+        }
+    }
+
+    [Test]
+    public async Task GetAllSpoilersShouldReturnOk()
+    {
+        //Arrange
+        string? storyId = null;
+        StoryDto storyDto = CreateTestStory();
+        try
+        {
+            RestResponse<ApiResponseDto> responseForStorySpoiler =
+                await _storySpoilRestServices.CreateNewSpoiler(storyDto);
+            storyId = responseForStorySpoiler.Data?.StoryId;
+            Assert.That(responseForStorySpoiler.StatusCode,
+                Is.EqualTo(HttpStatusCode.Created));
+
+            Assert.That(storyId, Is.Not.Null.And.Not.Empty);
+            //Act
+            RestResponse<StoryDto[]> response = await _storySpoilRestServices.GetAllStories();
+            //Assert
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Data, Is.Not.Null.And.Not.Empty);
+
+            Assert.That(response.Data?.Any(story => story.Title == "Heavy Spoiler!"), Is.True);
+        }
+        finally
+        {
+            if (!string.IsNullOrEmpty(storyId))
+            {
+                RestResponse response = await Clean(storyId);
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            }
+        }
+    }
+
+    [Test]
+    public async Task DeleteStorySpoilShouldReturnStatusOk()
+    {
+        // Arrange
+        StoryDto storyDto = CreateTestStory();
+
+        string? storyId = null;
+        bool isDeleted = false;
+
+        try
+        {
+            RestResponse<ApiResponseDto> responseForStorySpoiler =
+                await _storySpoilRestServices.CreateNewSpoiler(storyDto);
+
+            storyId = responseForStorySpoiler.Data?.StoryId;
+
+            Assert.That(storyId, Is.Not.Null.And.Not.Empty);
+
+            // Act
+            RestResponse<ApiResponseDto> response =
+                await _storySpoilRestServices.DeleteStorySpoiler(storyId);
+
+            isDeleted = response.StatusCode == HttpStatusCode.OK;
+
+            // Assert
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.Data?.Msg, Is.EqualTo("Deleted successfully!"));
+        }
+        finally
+        {
+            if (!string.IsNullOrEmpty(storyId) && !isDeleted)
+            {
+                await Clean(storyId);
+            }
+        }
+    }
+
+    [Test]
     public async Task CreateStorySpoilShouldReturnStatusBadRequest()
     {
         //Arrange
@@ -120,23 +199,32 @@ public class StorySpoilTests
     }
 
     [Test]
-    [Order(6)]
+    public async Task CreateStorySpoilShouldReturnStatusUnauthorized()
+    {
+        //Arrange
+
+        if (_baseUrl != null)
+        {
+            StorySpoilRestServices storySpoilRestServices =
+                new StorySpoilRestServices(_authServices.Unauthenticated(_baseUrl));
+            StoryDto storyDto = CreateTestStory();
+            //Act
+            RestResponse<ApiResponseDto> response = await storySpoilRestServices.CreateNewSpoiler(storyDto);
+            //Assert
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        }
+    }
+
+    [Test]
     public async Task EditStorySpoilShouldReturnStatusNotFound()
     {
         //Arrange
-        StoryDto storyDto = new StoryDto
-        {
-            Title = "Heavy Spoiler!",
-            Description =
-                "There was little left what he could do to help her now, she was exposed and known to be involved in the scheme. " +
-                "She knew she couldnt get away with it but her feelings had gotten the best of her already.",
-            Url = ""
-        };
-        _storyId = "none";
+        StoryDto dto = CreateTestStory();
+        string storyId = "none";
         //Act
 
         RestResponse<ApiResponseDto> response =
-            await _storySpoilRestServices.EditStorySpoiler(_storyId, storyDto.Title, storyDto.Description);
+            await _storySpoilRestServices.EditStorySpoiler(storyId, dto.Title, dto.Description);
         //Assert
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
@@ -144,18 +232,124 @@ public class StorySpoilTests
     }
 
     [Test]
-    [Order(7)]
+    public async Task EditStorySpoilShouldReturnStatusUnauthorized()
+    {
+        //Arrange
+        string? storyId = null;
+        StoryDto storyDto = CreateTestStory();
+        try
+        {
+            RestResponse<ApiResponseDto> responseForStorySpoiler =
+                await _storySpoilRestServices.CreateNewSpoiler(storyDto);
+
+            storyId = responseForStorySpoiler.Data?.StoryId;
+
+            Assert.That(storyId, Is.Not.Null.And.Not.Empty);
+
+            if (_baseUrl != null)
+            {
+                StorySpoilRestServices storySpoilRestServices =
+                    new StorySpoilRestServices(_authServices.Unauthenticated(_baseUrl));
+
+                //Act
+                RestResponse<ApiResponseDto> response =
+                    await storySpoilRestServices.EditStorySpoiler(storyId, storyDto.Title, storyDto.Description);
+                //Assert
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+            }
+        }
+        finally
+        {
+            if (!string.IsNullOrEmpty(storyId))
+            {
+                await Clean(storyId);
+            }
+        }
+    }
+
+    [Test]
+    public async Task GetAllSpoilersShouldReturnStatusUnauthorized()
+    {
+        // Arrange
+        if (_baseUrl != null)
+        {
+            StorySpoilRestServices storySpoilRestServices =
+                new StorySpoilRestServices(_authServices.Unauthenticated(_baseUrl));
+
+            // Act
+            RestResponse<StoryDto[]> response =
+                await storySpoilRestServices.GetAllStories();
+
+            // Assert
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        }
+    }
+
+    [Test]
     public async Task DeleteStorySpoilShouldReturnStatusBadRequest()
     {
         //Arrange
-        _storyId = "none";
+        string storyId = "none";
         //Act
 
         RestResponse<ApiResponseDto> response =
-            await _storySpoilRestServices.DeleteStorySpoiler(_storyId);
+            await _storySpoilRestServices.DeleteStorySpoiler(storyId);
         //Assert
 
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
         Assert.That(response.Data?.Msg, Is.EqualTo("Unable to delete this story spoiler!"));
+    }
+
+    [Test]
+    public async Task DeleteStorySpoilShouldReturnStatusUnauthorized()
+    {
+        //Arrange
+        string? storyId = null;
+        StoryDto storyDto = CreateTestStory();
+        try
+        {
+            RestResponse<ApiResponseDto> responseForStorySpoiler =
+                await _storySpoilRestServices.CreateNewSpoiler(storyDto);
+
+            storyId = responseForStorySpoiler.Data?.StoryId;
+
+            Assert.That(storyId, Is.Not.Null.And.Not.Empty);
+
+            if (_baseUrl != null)
+            {
+                StorySpoilRestServices storySpoilRestServices =
+                    new StorySpoilRestServices(_authServices.Unauthenticated(_baseUrl));
+
+                //Act
+                RestResponse<ApiResponseDto> response =
+                    await storySpoilRestServices.DeleteStorySpoiler(storyId);
+                //Assert
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+            }
+        }
+        finally
+        {
+            if (!string.IsNullOrEmpty(storyId))
+            {
+                await Clean(storyId);
+            }
+        }
+    }
+
+    private Task<RestResponse<ApiResponseDto>> Clean(string id)
+    {
+        return _storySpoilRestServices.DeleteStorySpoiler(id);
+    }
+
+    private StoryDto CreateTestStory()
+    {
+        return new StoryDto
+        {
+            Title = "Heavy Spoiler!",
+            Description =
+                "There was little left what he could do to help her now, she was exposed and known to be involved in the scheme. " +
+                "She knew she couldn't get away with it but her feelings had gotten the best of her already.",
+            Url = ""
+        };
     }
 }

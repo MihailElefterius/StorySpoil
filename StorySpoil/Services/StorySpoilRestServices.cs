@@ -1,3 +1,4 @@
+
 using RestSharp;
 using StorySpoil.Models;
 
@@ -19,7 +20,7 @@ public class StorySpoilRestServices
         return await _restClient.ExecuteAsync<ApiResponseDto>(request);
     }
 
-    public async Task<RestResponse<ApiResponseDto>> EditStorySpoiler(string? storyId, string title, string description)
+    public async Task<RestResponse<ApiResponseDto>> EditStorySpoiler(string? storyId, string? title, string? description)
     {
         RestRequest request = new RestRequest($"/api/Story/Edit/{storyId}", Method.Put);
         request.AddJsonBody(new
