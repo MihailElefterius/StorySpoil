@@ -23,7 +23,7 @@ jobs:
 
       - name: Run tests
         env:
-          BASEURL_API:  ${{ secrets.API_BASEURL }}
+          API_BASEURL:  ${{ secrets.API_BASEURL }}
           API_USERNAME: ${{ secrets.API_USERNAME }}
           API_PASSWORD: ${{ secrets.API_PASSWORD }}
         run: dotnet test --no-build
