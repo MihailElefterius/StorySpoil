@@ -2,5 +2,10 @@ namespace StorySpoil.Models;
 
 public class AuthDto
 {
-    public string? AccessToken { get; set; }
+    public AuthDto(string accessToken)
+    {
+        AccessToken = accessToken;
+    }
+
+    public string AccessToken { get; set; }
 }

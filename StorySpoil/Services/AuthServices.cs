@@ -1,4 +1,3 @@
-
 using RestSharp;
 using RestSharp.Authenticators;
 using StorySpoil.Models;
@@ -27,24 +26,26 @@ public class AuthServices
         });
 
         RestResponse<AuthDto> response = await _restClient.ExecuteAsync<AuthDto>(request);
-        if (!response.IsSuccessful || response.Data?.AccessToken == null)
+        if (!response.IsSuccessful)
         {
             throw new InvalidOperationException($"Authentication failed: {response.StatusCode} - {response.Content}");
         }
 
-        string token = response.Data.AccessToken;
-
-        RestClientOptions restClientOptions = new RestClientOptions(baseUrl)
+        if (response.Data != null)
         {
-            Authenticator = new JwtAuthenticator(token)
-        };
-        
-        _restClient = new RestClient(restClientOptions);
+            string token = response.Data.AccessToken;
+            
+            RestClientOptions restClientOptions = new RestClientOptions(baseUrl)
+            {
+                Authenticator = new JwtAuthenticator(token)
+            };
+
+            _restClient = new RestClient(restClientOptions);
+        }
     }
 
     public RestClient Unauthenticated(string baseUrl)
     {
         return new RestClient(baseUrl);
     }
-    
 }
