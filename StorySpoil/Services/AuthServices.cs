@@ -11,7 +11,6 @@ public class AuthServices
     public RestClient Client
     {
         get => _restClient;
-        private set => _restClient = value;
     }
 
     public async Task Authenticate(string baseUrl, string userName, string password)
@@ -31,17 +30,15 @@ public class AuthServices
             throw new InvalidOperationException($"Authentication failed: {response.StatusCode} - {response.Content}");
         }
 
-        if (response.Data != null)
-        {
-            string token = response.Data.AccessToken;
-            
-            RestClientOptions restClientOptions = new RestClientOptions(baseUrl)
-            {
-                Authenticator = new JwtAuthenticator(token)
-            };
 
-            _restClient = new RestClient(restClientOptions);
-        }
+        string? token = response.Data?.AccessToken;
+
+        RestClientOptions restClientOptions = new RestClientOptions(baseUrl)
+        {
+            Authenticator = new JwtAuthenticator(token!)
+        };
+
+        _restClient = new RestClient(restClientOptions);
     }
 
     public RestClient Unauthenticated(string baseUrl)
