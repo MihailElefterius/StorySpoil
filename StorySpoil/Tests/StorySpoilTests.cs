@@ -9,9 +9,9 @@ public class StorySpoilTests
 {
     private AuthServices _authServices;
     private StorySpoilRestServices _storySpoilRestServices;
-    private readonly string? _username = Environment.GetEnvironmentVariable("API_USERNAME");
-    private readonly string? _password = Environment.GetEnvironmentVariable("API_PASSWORD");
-    private readonly string? _baseUrl = Environment.GetEnvironmentVariable("API_BASEURL");
+    private readonly string _username = Environment.GetEnvironmentVariable("API_USERNAME");
+    private readonly string _password = Environment.GetEnvironmentVariable("API_PASSWORD");
+    private readonly string _baseUrl = Environment.GetEnvironmentVariable("API_BASEURL");
 
     [OneTimeSetUp]
     public async Task SetUp()

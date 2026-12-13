@@ -8,14 +8,15 @@ namespace StorySpoil.Tests;
 public class AuthServicesTests
 {
     private AuthServices _authServices;
-    private readonly string? _username = Environment.GetEnvironmentVariable("API_USERNAME");
-    private readonly string? _password = Environment.GetEnvironmentVariable("API_PASSWORD");
-    private readonly string? _baseUrl = Environment.GetEnvironmentVariable("API_BASEURL");
-
+    private readonly string _username = Environment.GetEnvironmentVariable("API_USERNAME");
+    private readonly string _password = Environment.GetEnvironmentVariable("API_PASSWORD");
+    private readonly string _baseUrl = Environment.GetEnvironmentVariable("API_BASEURL");
+    
     [SetUp]
     public void SetUp()
     {
         _authServices = new AuthServices();
+        
     }
 
     [Test]
