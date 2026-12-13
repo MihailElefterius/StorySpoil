@@ -9,9 +9,9 @@ public class StorySpoilTests
 {
     private AuthServices _authServices;
     private StorySpoilRestServices _storySpoilRestServices;
-    private readonly string _username = Environment.GetEnvironmentVariable("API_USERNAME");
-    private readonly string _password = Environment.GetEnvironmentVariable("API_PASSWORD");
-    private readonly string _baseUrl = Environment.GetEnvironmentVariable("API_BASEURL");
+    private readonly string _username = Environment.GetEnvironmentVariable("API_USERNAME")!;
+    private readonly string _password = Environment.GetEnvironmentVariable("API_PASSWORD")!;
+    private readonly string _baseUrl = Environment.GetEnvironmentVariable("API_BASEURL")!;
 
     [OneTimeSetUp]
     public async Task SetUp()
@@ -203,7 +203,6 @@ public class StorySpoilTests
     {
         //Arrange
 
-        if (_baseUrl != null)
         {
             StorySpoilRestServices storySpoilRestServices =
                 new StorySpoilRestServices(_authServices.Unauthenticated(_baseUrl));
@@ -246,7 +245,6 @@ public class StorySpoilTests
 
             Assert.That(storyId, Is.Not.Null.And.Not.Empty);
 
-            if (_baseUrl != null)
             {
                 StorySpoilRestServices storySpoilRestServices =
                     new StorySpoilRestServices(_authServices.Unauthenticated(_baseUrl));
@@ -271,7 +269,6 @@ public class StorySpoilTests
     public async Task GetAllSpoilersShouldReturnStatusUnauthorized()
     {
         // Arrange
-        if (_baseUrl != null)
         {
             StorySpoilRestServices storySpoilRestServices =
                 new StorySpoilRestServices(_authServices.Unauthenticated(_baseUrl));
@@ -315,7 +312,6 @@ public class StorySpoilTests
 
             Assert.That(storyId, Is.Not.Null.And.Not.Empty);
 
-            if (_baseUrl != null)
             {
                 StorySpoilRestServices storySpoilRestServices =
                     new StorySpoilRestServices(_authServices.Unauthenticated(_baseUrl));

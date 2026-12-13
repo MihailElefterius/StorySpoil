@@ -1,6 +1,11 @@
-name: Story Spoil 
+name: Story Spoil
 on:
   push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
   build-and-test:
@@ -23,7 +28,7 @@ jobs:
 
       - name: Run tests
         env:
-          API_BASEURL:  ${{ secrets.API_BASEURL }}
+          API_BASEURL: ${{ secrets.API_BASEURL }}
           API_USERNAME: ${{ secrets.API_USERNAME }}
           API_PASSWORD: ${{ secrets.API_PASSWORD }}
         run: dotnet test --no-build
