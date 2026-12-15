@@ -16,7 +16,6 @@ public class AuthServicesTests
     public void SetUp()
     {
         _authServices = new AuthServices();
-        
     }
 
     [Test]
@@ -33,7 +32,7 @@ public class AuthServicesTests
     }
     
     [Test]
-    public async Task Client_Should_ThrowAnException_With_NonSuccessful_Response()
+    public void Client_Should_ThrowAnException_With_NonSuccessful_Response()
     {
         //Act && Assert
         InvalidOperationException invalidOperationException =
